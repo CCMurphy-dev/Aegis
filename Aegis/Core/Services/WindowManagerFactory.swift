@@ -13,6 +13,7 @@ enum WindowManagerType: String, Codable, CaseIterable {
     case yabai
     case rift
     case aerospace
+    case spaceman
 
     var displayName: String {
         switch self {
@@ -20,6 +21,7 @@ enum WindowManagerType: String, Codable, CaseIterable {
         case .yabai: return "Yabai"
         case .rift: return "Rift"
         case .aerospace: return "AeroSpace"
+        case .spaceman: return "Spaceman"
         }
     }
 
@@ -29,6 +31,7 @@ enum WindowManagerType: String, Codable, CaseIterable {
         case .yabai: return "Tiling WM with BSP, float, and stack layouts"
         case .rift: return "Tiling WM with BSP, master-stack, and scrolling layouts"
         case .aerospace: return "Tiling WM inspired by i3"
+        case .spaceman: return "Spaceman workspace bar and window selection"
         }
     }
 }
@@ -45,6 +48,8 @@ struct WindowManagerFactory {
             return RiftAdapter(eventRouter: eventRouter)
         case .aerospace:
             return AeroSpaceAdapter(eventRouter: eventRouter)
+        case .spaceman:
+            return SpacemanAdapter(eventRouter: eventRouter)
         case .auto:
             return autoDetect(eventRouter: eventRouter)
         }
@@ -63,6 +68,11 @@ struct WindowManagerFactory {
         if isProcessRunning("rift") {
             logInfo("Auto-detected window manager: Rift")
             return RiftAdapter(eventRouter: eventRouter)
+        }
+
+        if isProcessRunning("spaceman-agent") {
+            logInfo("Auto-detected window manager: Spaceman")
+            return SpacemanAdapter(eventRouter: eventRouter)
         }
 
         if runningApps.contains("AeroSpace") || isProcessRunning("AeroSpace") {

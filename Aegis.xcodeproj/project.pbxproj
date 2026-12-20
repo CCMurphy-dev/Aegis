@@ -68,6 +68,11 @@
 			path = Aegis;
 			sourceTree = "<group>";
 		};
+		83DF29F22F13893700C8A7A1 /* AegisTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AegisTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -100,6 +105,7 @@
 			isa = PBXGroup;
 			children = (
 				83DF29C12F13893600C8A7A1 /* Aegis */,
+				83DF29F22F13893700C8A7A1 /* AegisTests */,
 				83DF29C02F13893600C8A7A1 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -154,6 +160,9 @@
 			);
 			dependencies = (
 				83DF29D02F13893700C8A7A1 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				83DF29F22F13893700C8A7A1 /* AegisTests */,
 			);
 			name = AegisTests;
 			packageProductDependencies = (

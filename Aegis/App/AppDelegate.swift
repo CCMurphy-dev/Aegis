@@ -21,6 +21,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var aeroSpaceSetupWindowController: AeroSpaceSetupWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Hosted tests must never start live window management or event taps.
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["XCTestConfigurationFilePath"] == nil, environment["XCTestBundlePath"] == nil else { return }
         let aegisVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         logInfo("Aegis v\(aegisVersion) starting")
 
@@ -32,6 +35,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // IMPORTANT: Subscribe to events BEFORE services start publishing
         startEventListening()
+        windowManager?.start()
 
         // 🎬 DIAGNOSTICS: Uncomment to enable frame-by-frame animation logging
         notchHUDManager?.enableAnimationDiagnostics(true)
@@ -141,6 +145,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         logInfo("Aegis shutting down")
+        windowManager?.stop()
         displayMenuBarManager?.hide()
         notchHUDManager?.hide()
     }
@@ -165,10 +170,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Start notification monitoring (event-driven, zero CPU when idle)
         notificationService?.startMonitoring()
 
-        // App Switcher (Cmd+Tab replacement)
-        appSwitcherService = AppSwitcherService.shared
-        appSwitcherService?.setWindowManager(windowManager!)
-        appSwitcherService?.start()
+        // Leave Command-Tab to Spaceman without changing the saved preference.
+        if let windowManager, windowManager.name != "Spaceman" {
+            appSwitcherService = AppSwitcherService.shared
+            appSwitcherService?.setWindowManager(windowManager)
+            appSwitcherService?.start()
+        }
 
         // Wallpaper blur (desktop blur when windows are focused)
         wallpaperBlurService = WallpaperBlurService(eventRouter: eventRouter!)

@@ -218,7 +218,10 @@ struct AegisConfigData: Codable {
     var wallpaperBlurIntensity: Double?
 
     // Window Manager
-    var windowManagerType: String?   // "auto", "yabai", "rift", "aerospace"
+    var hideEmptyWorkspaces: Bool?
+    var workspaceOrder: [String]?
+    var workspaceLabelOverrides: [String: String]?
+    var windowManagerType: String?   // "auto", "yabai", "rift", "aerospace", "spaceman"
 
     // Notch HUD Icon & Text Settings
     var notchHUDIconSize: Double?
@@ -535,6 +538,9 @@ extension AegisConfig {
         if let v = data.wallpaperBlurIntensity { wallpaperBlurIntensity = v }
 
         // Window Manager
+        if let v = data.hideEmptyWorkspaces { hideEmptyWorkspaces = v }
+        if let v = data.workspaceOrder { workspaceOrder = v }
+        if let v = data.workspaceLabelOverrides { workspaceLabelOverrides = v }
         if let raw = data.windowManagerType, let type = WindowManagerType(rawValue: raw) {
             windowManagerType = type
         }
@@ -765,6 +771,9 @@ extension AegisConfig {
             wallpaperBlurIntensity: wallpaperBlurIntensity,
 
             // Window Manager
+            hideEmptyWorkspaces: hideEmptyWorkspaces,
+            workspaceOrder: workspaceOrder,
+            workspaceLabelOverrides: workspaceLabelOverrides,
             windowManagerType: windowManagerType.rawValue,
 
             // Notch HUD Icon & Text Settings

@@ -7,6 +7,19 @@
 | **Yabai** | Full support | macOS native spaces | FIFO pipe (yabai signals) |
 | **Rift** | Full support | Virtual workspaces | Mach subscription |
 | **AeroSpace** | Full support | Virtual workspaces (string-named) | FIFO pipe (`exec-on-workspace-change`) + NSWorkspace |
+| **Spaceman** | Workspace bar and selection | Shared numbered and named workspaces | Polls the bundled CLI every 750 ms |
+
+### Trying Spaceman
+
+1. Quit Aegis. Save a copy of `~/.config/aegis/config.json` and set `"windowManagerType": "spaceman"` in the original before launching this build. An explicit selection takes precedence over auto-detection.
+2. With Spaceman running, open the Aegis build from this checkout. Click a workspace label to switch, or an icon to focus that individual window. The bar hides empty workspaces by default and always shows the active one. Use the Hide Empty Workspaces toggle in General or set `hideEmptyWorkspaces` in the configuration. Optional `workspaceLabelOverrides` entries change labels without changing click targets. Excluded apps still count toward occupancy. Aegis leaves Command-Tab to Spaceman and keeps its own switcher preference for later.
+3. To roll back, quit this build and restore the saved Aegis configuration. Return to the previous Aegis build when using the previous manager again. No Spaceman configuration changes or integration scripts are required.
+
+The adapter uses `/Applications/Spaceman.app/Contents/MacOS/spaceman`. It reads `config show --json` for workspace order and assignments, with Aegis’s `workspaceOrder` as a fallback. It checks `ctl status` and `ctl debug` for active displays, visible tiles, floating windows and focus. A paused or persistently unavailable agent clears the workspace row. The rest of the bar stays available.
+
+Aegis discovers hidden tiles on compatible release and development builds by reading the private `~/Library/Application Support/Spaceman/workspace-state.json` file. The [workspace IDs](https://github.com/anomalyco/spaceman/blob/v0.3.11/src/workspace/id.rs) index slots in 1–10, A–Z order. Aegis checks the active workspaces and visible tiles against live data and verifies window ownership before showing icons. Missing or incompatible state leaves only the live data. Clicks recheck the target before sending `ctl switch` or `ctl switch-target … --window …`.
+
+Use shared workspaces on multiple displays. With separate numbered pools, the CLI can report the same workspace number on different displays, so Aegis suppresses the row in that mode.
 
 ## Feature Matrix
 
