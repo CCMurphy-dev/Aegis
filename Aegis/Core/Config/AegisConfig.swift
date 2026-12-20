@@ -720,6 +720,11 @@ class AegisConfig: ObservableObject {
         }
     }
 
+    /// Presentation preferences for the Spaceman workspace row.
+    @Published var hideEmptyWorkspaces = true
+    @Published var workspaceOrder: [String] = []
+    @Published var workspaceLabelOverrides: [String: String] = [:]
+
     /// Which window manager to use (auto-detects by default)
     @Published var windowManagerType: WindowManagerType = .auto
 
@@ -1752,6 +1757,9 @@ class AegisConfig: ObservableObject {
         batteryCriticalThreshold = 0.1
         showFocusName = false
         showSpaceIndicators = true
+        hideEmptyWorkspaces = true
+        workspaceOrder = []
+        workspaceLabelOverrides = [:]
         showAppLauncher = true
         showContextButton = true
         dateFormat = .long

@@ -72,7 +72,7 @@ struct SpaceIndicatorView: View {
         Text(space.label?.isEmpty == false ? space.label! : "\(space.index)")
             .font(.system(size: 12, weight: .semibold))
             .foregroundColor(ThemeColors.primaryText(opacity: isActive ? 1.0 : 0.6))
-            .frame(width: 16)
+            .frame(minWidth: 16)
             .onTapGesture {
                 onSpaceClick?()
             }
@@ -150,7 +150,9 @@ struct SpaceIndicatorView: View {
     private var dotXPosition: CGFloat {
         guard let idx = focusedIndex else { return 0 }
         // Starting position: left padding + space number + spacing after space number
-        var xPosition: CGFloat = 8 + 16 + 6
+        let font = NSFont.systemFont(ofSize: 12, weight: .semibold)
+        let labelWidth = max(16, (space.label ?? "").width(using: font))
+        var xPosition: CGFloat = 8 + labelWidth + 6
 
         // Add width of all icons before the focused one
         let iconsToCheck = displayedIcons

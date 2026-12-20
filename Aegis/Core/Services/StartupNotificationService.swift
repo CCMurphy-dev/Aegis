@@ -16,6 +16,9 @@ class StartupNotificationService: NSObject, UNUserNotificationCenterDelegate {
             lines.append("Rift: \(running ? "Running" : "Not running")")
             lines.append("The aegis-rift link is \(running ? "active" : "inactive")")
 
+        case "Spaceman":
+            lines.append("Spaceman workspace bar selected")
+
         case "AeroSpace":
             let running = AeroSpaceCommandActor.isAeroSpaceRunning()
             lines.append("AeroSpace: \(running ? "Running" : "Not running")")

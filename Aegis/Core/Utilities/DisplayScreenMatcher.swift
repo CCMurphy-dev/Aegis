@@ -50,7 +50,7 @@ struct DisplayScreenMatcher {
     }
 
     /// Get the UUID string for an NSScreen using CoreGraphics
-    private static func getScreenUUID(_ screen: NSScreen) -> String? {
+    static func getScreenUUID(_ screen: NSScreen) -> String? {
         guard let screenNumber = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID else {
             return nil
         }

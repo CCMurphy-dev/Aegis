@@ -33,6 +33,10 @@ struct SettingsGeneralTab: View {
             switch config.activeWindowManagerName {
             case "AeroSpace":
                 SettingsAeroSpaceSetupButton()
+            case "Spaceman":
+                SettingsToggle(label: "Hide Empty Workspaces",
+                               description: "Always show the active workspace",
+                               isOn: $config.hideEmptyWorkspaces)
             case "Rift":
                 SettingsWMInfoRow(wmName: "Rift")
             default:
@@ -53,11 +57,13 @@ struct SettingsGeneralTab: View {
             // App Switcher
             SettingsToggle(
                 label: "App Switcher",
-                description: "Intercept Cmd+Tab to show custom switcher",
-                isOn: $config.appSwitcherEnabled
+                description: config.activeWindowManagerName == "Spaceman"
+                    ? "Command-Tab is left to Spaceman" : "Intercept Cmd+Tab to show custom switcher",
+                isOn: config.activeWindowManagerName == "Spaceman" ? .constant(false) : $config.appSwitcherEnabled
             )
+            .disabled(config.activeWindowManagerName == "Spaceman")
 
-            if config.appSwitcherEnabled {
+            if config.appSwitcherEnabled && config.activeWindowManagerName != "Spaceman" {
                 SettingsSubsection(title: "App Switcher") {
                     SettingsToggle(
                         label: "Cmd+Scroll to Open",

@@ -337,6 +337,7 @@ final class AppKitLayoutActionsButton: NSView {
     // MARK: - Scroll Handling
 
     override func scrollWheel(with event: NSEvent) {
+        guard actions.count > 1 else { return }
         // Ignore momentum phase - only respond to direct user input
         guard event.phase == .began || event.phase == .changed || event.phase == [] else {
             return
@@ -447,9 +448,13 @@ struct AppKitLayoutActionsButtonWrapper: NSViewRepresentable {
             actions.append(.init(label: "Stack/Unstack", icon: "⧉", execute: { onStackAllWindows() }))
         }
         actions.append(.init(label: "New Space", icon: "+", execute: { onSpaceCreate() }))
+        if !viewModel.windowManager.capabilities.contains(.toggleLayout) {
+            actions = [.init(label: "Menu", icon: "≡", execute: { [weak button] in button?.onRightClick?() })]
+        }
         button.configure(actions: actions)
 
-        button.onRightClick = {
+        button.onRightClick = { [weak button] in
+            guard let button else { return }
             context.coordinator.showContextMenu(button: button)
         }
 
@@ -478,10 +483,7 @@ struct AppKitLayoutActionsButtonWrapper: NSViewRepresentable {
             self.parent = parent
         }
 
-        func showContextMenu(button: AppKitLayoutActionsButton) {
-            let menu = NSMenu()
-            menu.autoenablesItems = false
-
+        private func addLayoutActions(to menu: NSMenu, menuTarget: LayoutActionsMenuTarget) {
             let windowManager = parent.viewModel.windowManager
             let spaces = windowManager.getCurrentSpaces()
             let focusedSpaceIndex = windowManager.getFocusedSpaceIndex()
@@ -489,21 +491,6 @@ struct AppKitLayoutActionsButtonWrapper: NSViewRepresentable {
             let freshWindows = windowManager.getWindowsForSpace(focusedSpaceIndex)
             let windowCount = freshWindows.count
             let currentLayoutType = focusedSpace?.layoutType.rawValue ?? "bsp"
-
-            // Create menu target
-            let menuTarget = LayoutActionsMenuTarget(
-                windowManager: windowManager,
-                onRotate: parent.onRotate,
-                onFlip: parent.onFlip,
-                onBalance: parent.onBalance,
-                onToggleLayout: parent.onToggleLayout,
-                onStackAllWindows: parent.onStackAllWindows,
-                onSpaceCreate: parent.onSpaceCreate,
-                onSpaceDestroy: parent.onSpaceDestroy
-            )
-
-            // Store reference to prevent deallocation
-            objc_setAssociatedObject(menu, "menuTarget", menuTarget, .OBJC_ASSOCIATION_RETAIN)
 
             // MARK: - Layout Actions Section
             var actions: [(String, String, Int)] = []
@@ -911,6 +898,31 @@ struct AppKitLayoutActionsButtonWrapper: NSViewRepresentable {
             }
 
             menu.addItem(NSMenuItem.separator())
+        }
+
+        func showContextMenu(button: AppKitLayoutActionsButton) {
+            let menu = NSMenu()
+            menu.autoenablesItems = false
+
+            let windowManager = parent.viewModel.windowManager
+            // Create menu target
+            let menuTarget = LayoutActionsMenuTarget(
+                windowManager: windowManager,
+                onRotate: parent.onRotate,
+                onFlip: parent.onFlip,
+                onBalance: parent.onBalance,
+                onToggleLayout: parent.onToggleLayout,
+                onStackAllWindows: parent.onStackAllWindows,
+                onSpaceCreate: parent.onSpaceCreate,
+                onSpaceDestroy: parent.onSpaceDestroy
+            )
+
+            // Store reference to prevent deallocation
+            objc_setAssociatedObject(menu, "menuTarget", menuTarget, .OBJC_ASSOCIATION_RETAIN)
+
+            if windowManager.capabilities.contains(.toggleLayout) {
+                addLayoutActions(to: menu, menuTarget: menuTarget)
+            }
 
             // MARK: - Status Section
             let statusItem = NSMenuItem(title: "Status", action: nil, keyEquivalent: "")
@@ -918,7 +930,8 @@ struct AppKitLayoutActionsButtonWrapper: NSViewRepresentable {
             menu.addItem(statusItem)
 
             let wmVersion = windowManager.getVersion()
-            let wmVersionItem = NSMenuItem(title: "  \(windowManager.name): v\(wmVersion)", action: nil, keyEquivalent: "")
+            let versionText = wmVersion == "Unavailable" ? wmVersion : "v\(wmVersion)"
+            let wmVersionItem = NSMenuItem(title: "  \(windowManager.name): \(versionText)", action: nil, keyEquivalent: "")
             wmVersionItem.isEnabled = false
             menu.addItem(wmVersionItem)
 

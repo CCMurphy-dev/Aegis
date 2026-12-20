@@ -66,7 +66,7 @@ class MenuBarCoordinator {
                 self?.windowManager.createSpace()
             },
             onWindowDrop: { [weak self] windowId, targetSpaceIndex, insertBeforeWindowId, shouldStack in
-                guard let self = self else { return }
+                guard let self, self.windowManager.capabilities.contains(.moveWindows) else { return }
 
                 // Get the current space of the window before moving
                 let sourceSpaceIndex = self.windowManager.getWindowSpace(windowId)
